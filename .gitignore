@@ -1,0 +1,9 @@
+# Compiled Java files
+*.class
+# The .md files .pdf and .docx versions
+*.pdf
+*.docx
+
+# IDE files
+.idea/
+.vscode/
