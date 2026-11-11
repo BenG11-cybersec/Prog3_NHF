@@ -25,45 +25,47 @@ public class ServerNode extends NetworkNode{
     public boolean isServer(){
         return true;
     }
-    @Override
-    public void connect(NetworkNode n){
-        if(capacity <= connections.size()){
+    public void connect(NetworkNode node){
+        if (connections.contains(node)){
+            return;
+        }
+        if (capacity <= connections.size()){
             throw new IllegalStateException("Server capacity reached");
         }
-        if(!connections.contains(n)){
-            connections.add(n);
-            n.connect(this);
-        }
+        addConnection(node);
     }
+
+    public void disconnect(NetworkNode node){
+        removeConnection(node);
+    }
+
     @Override
     public void send(Package p){
-        String goal_ip = p.where;
-        //Checks whether the gola device is connected to this server
+        String goalip = p.where;
+        //Checks whether the goal device is connected to this server
         //if its connected then it send the packet, but if its not 
         //connected it throws NetworkNodeNotExists exception
-        boolean subscribed = false;
-        for(NetworkNode n : connections){
-            if(n.getIp().equals(goal_ip)){
-                //also check that is it subscribed to
-                if(p.protocol.isMQTT()){
-                    for(HashMap.Entry<String, Set<NetworkNode>> entry : broker.entrySet()){
-                        if(entry.getKey().equals(p.where) && entry.getValue().contains(n)){
-                            subscribed = true;
-                            break;
-                        }
-                    }
-                    if(subscribed){
-                        n.get(p);
-                        break;
-                    }
-                }
-                else{
-                    n.get(p);
-                    break;
+        if(p.protocol.isMQTT()){
+            String topic = p.where;
+            if(broker.containsKey(topic)){
+                for(NetworkNode node : broker.get(topic)){
+                    node.get(p);
                 }
             }
+            else{
+                throw TopicDoesNotExists("The given topic(" + topic +") does not exists");
+            }
+            return;
         }
-        throw new NetworkNodeNotExists("This Device with ip address: " + goal_ip + " is not connected to this server with ip: " + ip);
+    
+        for(NetworkNode n : connections){
+            if(n.getIp().equals(goalip)){
+                n.get(p);
+                return;
+            }
+        }
+        
+        throw new NetworkNodeNotExists("This Device with ip address: " + goalip + " is not connected to this server with ip: " + ip);
     }
     @Override
     public void get(Package p){

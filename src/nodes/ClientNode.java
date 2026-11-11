@@ -1,23 +1,34 @@
 package nodes;
 import support.*;
 import support.Package;
+
+import java.util.List;
+
 import exceptions.*;
 import protocols.Protocol;
 
 public class ClientNode extends NetworkNode {
-    String last_message;
-    Protocol protocol;
-    public ClientNode(String n, String i, Position p, Protocol pr){
+    String lastmessage;
+    List<Protocol> protocols;
+    public ClientNode(String n, String i, Position p, List<Protocol> pr){
         super(n,i,p);
-        last_message = "";
-        protocol = pr;
+        lastmessage = "";
+        protocols = pr;
+    }
+    public void connect(ServerNode server){
+        server.connect(this);
+    }
+
+    public void disconnect(ServerNode server){
+        server.disconnect(this);
     }
     @Override
     public boolean isClient(){
         return true;
     }
-    public void protocol_pack(String m, String w, String s){
+    public void protocolpack(String m, String w, String s, Protocol pr){
         NetworkNode res = null;
+        //TODO delete this next lines and get the goal ip form networkmodel
         //Find the goal device
         for(NetworkNode n : connections){
             if(n.getIp().equals(w)){
@@ -25,8 +36,8 @@ public class ClientNode extends NetworkNode {
             }
         }
         if(res == null) throw new NetworkNodeNotExists("Wrong goal address");
-        String encoded_message = res.cipher.encode(m);
-        Package p = protocol.pack(encoded_message,w,s);
+        String encodedmessage = res.cipher.encode(m);
+        Package p = pr.pack(encodedmessage,w,s);
         send(p);
     }
     @Override 
@@ -40,8 +51,8 @@ public class ClientNode extends NetworkNode {
     }
     public void get(Package p) throws UnAuthorizedNode {
         //Decode the message
-        String mess = cipher.decode(p.message,private_key);
-        last_message = mess;
+        String mess = cipher.decode(p.message,privatekey);
+        lastmessage = mess;
 
     }
 

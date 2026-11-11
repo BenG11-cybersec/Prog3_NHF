@@ -1,21 +1,22 @@
 package support;
 
 public class Position {
-    private int x ,y;
+    private double x;
+    private double y;
     public Position(int a, int b){
         x = a;
         y = b;
     }
-    public void setX(int a){
+    public void setX(double a){
         x = a;
     }
-    public void setY(int b){
+    public void setY(double b){
         y = b;
     }
-    public int getX(int a){
+    public double getX(){
         return x;
     }
-    public int getY(int b){
+    public double getY(){
         return y;
     }
     public double distance(Position p){

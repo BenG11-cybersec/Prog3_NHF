@@ -13,6 +13,13 @@ public class CleverNode extends NetworkNode{
         state = "";
         protocol = pr;
     }
+    public void connect(ServerNode server){
+        server.connect(this);
+    }
+
+    public void disconnect(ServerNode server){
+        server.disconnect(this);
+    }
     @Override
     public boolean isClever(){
         return true;
@@ -40,7 +47,7 @@ public class CleverNode extends NetworkNode{
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
     public void get(Package p){
-        String mess = cipher.decode(p.message, private_key);
+        String mess = cipher.decode(p.message, privatekey);
         state = mess;
     }
 }
