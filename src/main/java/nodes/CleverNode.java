@@ -1,19 +1,17 @@
 package nodes;
+
 import support.*;
 import support.Package;
-
-import java.util.List;
-
 import exceptions.*;
 import protocols.Protocol;
 
-public class ClientNode extends NetworkNode {
-    String lastmessage;
-    List<Protocol> protocols;
-    public ClientNode(String n, String i, Position p, List<Protocol> pr){
+public class CleverNode extends NetworkNode{
+    String state;
+    Protocol protocol;
+    public CleverNode(String n, String i, Position p, Protocol pr){
         super(n,i,p);
-        lastmessage = "";
-        protocols = pr;
+        state = "";
+        protocol = pr;
     }
     public void connect(ServerNode server){
         server.connect(this);
@@ -23,24 +21,24 @@ public class ClientNode extends NetworkNode {
         server.disconnect(this);
     }
     @Override
-    public boolean isClient(){
+    public boolean isClever(){
         return true;
     }
-    public void protocolpack(String m, String w, String s, Protocol pr){
+    public void protocolpack(String m, String w, String s){
         NetworkNode res = null;
-        //TODO delete this next lines and get the goal ip form networkmodel
         //Find the goal device
-        for(NetworkNode n : connections){
-            if(n.getIp().equals(w)){
-                res = n;
+        if()
+            for(NetworkNode n : connections){
+                if(n.getIp().equals(w)){
+                    res = n;
+                }
             }
-        }
         if(res == null) throw new NetworkNodeNotExists("Wrong goal address");
         String encodedmessage = res.cipher.encode(m);
-        Package p = pr.pack(encodedmessage,w,s);
+        Package p = protocol.pack(encodedmessage,w,s);
         send(p);
     }
-    @Override 
+    @Override
     public void send(Package p){
         for(NetworkNode n : connections){
             if(n.getIp().equals(p.server)){
@@ -49,11 +47,8 @@ public class ClientNode extends NetworkNode {
         }
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
-    public void get(Package p) throws UnAuthorizedNode {
-        //Decode the message
-        String mess = cipher.decode(p.message,privatekey);
-        lastmessage = mess;
-
+    public void get(Package p){
+        String mess = cipher.decode(p.message, privatekey);
+        state = mess;
     }
-
 }

@@ -53,7 +53,7 @@ public class ServerNode extends NetworkNode{
                 }
             }
             else{
-                throw TopicDoesNotExists("The given topic(" + topic +") does not exists");
+                throw new TopicDoesNotExists("The given topic(" + topic + ") does not exists");
             }
             return;
         }

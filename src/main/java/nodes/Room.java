@@ -4,10 +4,13 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class Room {
+    //The name of the romm
+    private String name;
     // We will keep the nodes in this Set
     private Set<NetworkNode> nodes;
-    public Room(){
+    public Room(String n){
         nodes = new HashSet<>();
+        this.name = n;
     }
     public void addNode(NetworkNode n){
         nodes.add(n);
@@ -21,5 +24,8 @@ public class Room {
             if(n.getIp().equals(ip)) return true;
         }
         return false;
+    }
+    public String getName(){
+        return name;
     }
 }

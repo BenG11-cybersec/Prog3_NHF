@@ -36,13 +36,19 @@ public abstract class NetworkNode {
             other.connections.add(this);
         }
     }
-
+    //This method removes the given Node from its connections
     protected final void removeConnection(NetworkNode other){
         if (connections.remove(other)) {
             other.connections.remove(this);
         }
     }
-
+    //This method is called when a NetworkNode gets deleted, so first we have to delete 
+    //all its connections
+    public void delete(){
+        for(NetworkNode n : connections){
+            n.removeConnection(this);
+        }
+    }
     
     public abstract void send(Package p);
     public abstract void get(Package p);
