@@ -7,8 +7,10 @@ import nodes.NetworkModel;
 public class NetworkCanvas extends JPanel {
     
     private NetworkModel model;
+    private NetworkController controller;
 
-    public NetworkCanvas() {
+    public NetworkCanvas(NetworkController ctr) {
+        this.controller = ctr;
         setBackground(Color.WHITE);
         setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
     }

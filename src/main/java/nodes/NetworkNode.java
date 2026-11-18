@@ -76,7 +76,9 @@ public abstract class NetworkNode {
     public String toString(){
         return name + " (" + ip + ")";
     }
-    
+    public final int treeID(){
+        return 2;
+    }
     public abstract void send(Package p);
     public abstract void get(Package p);
     public void activate(){

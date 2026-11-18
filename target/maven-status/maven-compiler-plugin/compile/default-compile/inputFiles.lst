@@ -1,6 +1,7 @@
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\nodes\ServerNode.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\exceptions\InvalidProtocol.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\exceptions\UnAuthorizedNode.java
+C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\frames\NetworkController.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\nodes\NetworkNode.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\nodes\ClientNode.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\nodes\Room.java
@@ -12,6 +13,7 @@ C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\exceptions\TopicDoesNot
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\nodes\NetworkModel.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\nodes\CleverNode.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\support\Package.java
+C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\frames\ActionTreeNode.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\support\Position.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\support\Cipher.java
 C:\Users\horva_bgww2x8\Documents\Prog3_NHF\src\main\java\exceptions\NetworkNodeNotExists.java

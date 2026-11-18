@@ -36,4 +36,7 @@ public class Room {
     public String toString() {
         return name;
     }
+    public final int treeID(){
+        return 1;
+    }
 }

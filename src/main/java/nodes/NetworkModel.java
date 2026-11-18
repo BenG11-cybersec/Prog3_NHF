@@ -39,6 +39,13 @@ public class NetworkModel {
     public List<Room> getRooms(){
         return rooms;
     }
+    @Override
+    public String toString(){
+        return name;
+    }
+    public final int treeID(){
+        return 0;
+    }
     //
     private static Gson createGson() {
         JsonDeserializer<NetworkNode> nodeDeserializer = (json, typeOfT, context) -> {
@@ -69,38 +76,25 @@ public class NetworkModel {
                 .create();
     }
 
-    // SAVE
-    public void modelSave(String filename) throws IOException {
-        // We prepare the nodes
+    // Prepare for Save
+    public void prepare() {
         for (Room r : rooms) {
-            for (NetworkNode n : r.getNodes()) { // (Ehhez tegyél egy getNodes() gettert a Room-ba!)
+            for (NetworkNode n : r.getNodes()) {
                 n.prepareForSave();
             }
         }
-        // Then we write the datas to the file
-        try (FileWriter writer = new FileWriter(filename)) {
-            createGson().toJson(this, writer);
-        }
     }
 
-    // LOAD
-    public static NetworkModel modelLoad(String filename) throws IOException {
-        NetworkModel model;
-        try (FileReader reader = new FileReader(filename)) {
-            model = createGson().fromJson(reader, NetworkModel.class);
-        }
-
-        // We reset the connections in each room
-        for (Room r : model.rooms) {
+    // One model set up after load
+    public void restore() {
+        for (Room r : rooms) {
             Map<String, NetworkNode> ipMap = new HashMap<>();
-            
-            // First the init of transients nad get the ip-Node pairs
+
             for (NetworkNode n : r.getNodes()) {
                 n.initAfterLoad();
                 ipMap.put(n.getIp(), n);
             }
 
-            // Then we add the connections and subscribes for MQTT broker
             for (NetworkNode n : r.getNodes()) {
                 for (String targetIp : n.getConnectedIps()) {
                     NetworkNode target = ipMap.get(targetIp);
@@ -108,8 +102,6 @@ public class NetworkModel {
                         n.addConnection(target);
                     }
                 }
-                // Here we check whether the node is a sever and if is then we subscribes the
-                // nodes to the broker
                 if (n.isServer()) {
                     ServerNode server = (ServerNode) n;
                     for (Map.Entry<String, Set<String>> entry : server.getSavedBrokerIps().entrySet()) {
@@ -124,6 +116,31 @@ public class NetworkModel {
                 }
             }
         }
-        return model;
+    }
+
+    // Saves all of the models are in NetworkController
+    public static void saveAll(List<NetworkModel> models, String filename) throws IOException {
+        for (NetworkModel m : models) {
+            m.prepare();
+        }
+        try (FileWriter writer = new FileWriter(filename)) {
+            createGson().toJson(models, writer);
+        }
+    }
+
+    // Loads all of the models form the given file
+    public static List<NetworkModel> loadAll(String filename) throws IOException {
+        List<NetworkModel> loadedModels;
+        try (FileReader reader = new FileReader(filename)) {
+            java.lang.reflect.Type setType = new com.google.gson.reflect.TypeToken<Set<NetworkModel>>(){}.getType();
+            loadedModels = createGson().fromJson(reader, setType);
+        }
+        if (loadedModels == null) {
+            return new java.util.ArrayList<>();
+        }
+        for (NetworkModel m : loadedModels) {
+            m.restore();
+        }
+        return loadedModels;
     }
 }
