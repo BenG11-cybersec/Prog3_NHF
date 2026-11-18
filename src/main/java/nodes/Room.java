@@ -28,4 +28,12 @@ public class Room {
     public String getName(){
         return name;
     }
+    public Set<NetworkNode> getNodes(){
+        return nodes;
+    }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }

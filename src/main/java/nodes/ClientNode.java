@@ -1,11 +1,13 @@
 package nodes;
-import support.*;
-import support.Package;
 
 import java.util.List;
 
-import exceptions.*;
+import exceptions.InvalidProtocol;
+import exceptions.NetworkNodeNotExists;
+import exceptions.UnAuthorizedNode;
 import protocols.Protocol;
+import support.Package;
+import support.Position;
 
 public class ClientNode extends NetworkNode {
     String lastmessage;
@@ -33,15 +35,21 @@ public class ClientNode extends NetworkNode {
         }
         //Find the goal device
         if(!pr.isMQTT()){
+            // First we have to find the connecting server(connser), as ClientNode 
+            // only contains servers in connecions variable
+            NetworkNode connser = null;
             for(NetworkNode n : connections){
-                if(n.getIp().equals(w)){
-                    res = n;
+                if(n.getIp().equals(s)){
+                    connser = n;
                 }
             }
+            if(connser == null) throw new NetworkNodeNotExists("Wrong server address");
+            //Then we try to find the goal Node in servers connections
+            res = ((ServerNode) connser).find(w);
             if(res == null) throw new NetworkNodeNotExists("Wrong goal address");
+            m = res.cipher.encode(m);
         }
-        String encodedmessage = res.cipher.encode(m);
-        Package p = pr.pack(encodedmessage,w,s);
+        Package p = pr.pack(m,w,s);
         send(p);
     }
     @Override 
@@ -49,14 +57,15 @@ public class ClientNode extends NetworkNode {
         for(NetworkNode n : connections){
             if(n.getIp().equals(p.server)){
                 n.get(p);
+                return;
             }
         }
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
     public void get(Package p) throws UnAuthorizedNode {
         //Decode the message
-        String mess = cipher.decode(p.message,privatekey);
-        lastmessage = mess;
+        if(!p.protocol.isMQTT()) lastmessage = cipher.decode(p.message, privatekey);
+        else lastmessage = p.message;
 
     }
 

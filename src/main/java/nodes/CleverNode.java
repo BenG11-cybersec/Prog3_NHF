@@ -1,9 +1,9 @@
 package nodes;
 
-import support.*;
-import support.Package;
-import exceptions.*;
+import exceptions.NetworkNodeNotExists;
 import protocols.Protocol;
+import support.Package;
+import support.Position;
 
 public class CleverNode extends NetworkNode{
     String state;
@@ -27,15 +27,23 @@ public class CleverNode extends NetworkNode{
     public void protocolpack(String m, String w, String s){
         NetworkNode res = null;
         //Find the goal device
-        if()
+        if(!protocol.isMQTT()){
+            // First we have to find the connecting server(connser), as CleverNode 
+            // only contains servers in connecions variable
+            NetworkNode connser = null;
             for(NetworkNode n : connections){
-                if(n.getIp().equals(w)){
-                    res = n;
+                if(n.getIp().equals(s)){
+                    connser = n;
                 }
             }
-        if(res == null) throw new NetworkNodeNotExists("Wrong goal address");
-        String encodedmessage = res.cipher.encode(m);
-        Package p = protocol.pack(encodedmessage,w,s);
+            if(connser == null) throw new NetworkNodeNotExists("Wrong server address");
+            //Then we try to find the goal Node in servers connections
+            res = ((ServerNode) connser).find(w);
+            if(res == null) throw new NetworkNodeNotExists("Wrong goal address");
+            m = res.cipher.encode(m);
+        }
+        
+        Package p = protocol.pack(m,w,s);
         send(p);
     }
     @Override
@@ -43,12 +51,13 @@ public class CleverNode extends NetworkNode{
         for(NetworkNode n : connections){
             if(n.getIp().equals(p.server)){
                 n.get(p);
+                return;
             }
         }
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
     public void get(Package p){
-        String mess = cipher.decode(p.message, privatekey);
-        state = mess;
+        if(!p.protocol.isMQTT()) state = cipher.decode(p.message, privatekey);
+        else state = p.message;
     }
 }

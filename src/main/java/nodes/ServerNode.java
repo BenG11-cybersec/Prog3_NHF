@@ -10,7 +10,9 @@ import java.util.Set;
 
 public class ServerNode extends NetworkNode{
     private int capacity;
-    private Map<String, Set<NetworkNode>> broker;
+    private transient Map<String, Set<NetworkNode>> broker;
+    private Map<String, Set<String>> savedBrokerIps = new HashMap<>();
+    
     public ServerNode(String n, String i, Position p, int c){
         super(n,i,p);
         capacity = c;
@@ -21,6 +23,33 @@ public class ServerNode extends NetworkNode{
         capacity = 5;
         broker = new HashMap<>();
     }
+
+    @Override
+    public void prepareForSave() {
+        super.prepareForSave();
+        savedBrokerIps.clear();
+        for (Map.Entry<String, Set<NetworkNode>> entry : broker.entrySet()) {
+            Set<String> ips = new HashSet<>();
+            for (NetworkNode n : entry.getValue()) {
+                ips.add(n.getIp());
+            }
+            savedBrokerIps.put(entry.getKey(), ips);
+        }
+    }
+
+    @Override
+    public void initAfterLoad() {
+        super.initAfterLoad();
+        this.broker = new HashMap<>();
+        if (this.savedBrokerIps == null) {
+            this.savedBrokerIps = new HashMap<>();
+        }
+    }
+
+    public Map<String, Set<String>> getSavedBrokerIps() {
+        return savedBrokerIps;
+    }
+
     @Override 
     public boolean isServer(){
         return true;
@@ -81,5 +110,11 @@ public class ServerNode extends NetworkNode{
     public void suscribes(String topic, NetworkNode n){
         if(!connections.contains(n)) throw new NetworkNodeNotExists("The device(ip:" + n.getIp() + ") subscribing topic not connected to this server(ip: " + ip + ")");
         broker.computeIfAbsent(topic, key -> new HashSet<>()).add(n);
+    }
+    public NetworkNode find(String ip){
+       for(NetworkNode n : connections){
+        if(n.getIp().equals(ip)) return n;
+       }
+       return null;
     }
 }

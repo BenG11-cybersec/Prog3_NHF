@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>hu.bme.aut.okosotthon</groupId>
-    <artifactId>network-simulator</artifactId>
+    <groupId>Clever.Home</groupId>
+    <artifactId>CleverHome</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
@@ -53,11 +53,12 @@
                 <version>3.1.2</version>
             </plugin>
 
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>
                 <configuration>
-                    <mainClass>Main</mainClass>
+                    <mainClass>frames.MainFrame</mainClass>
                 </configuration>
             </plugin>
         </plugins>
