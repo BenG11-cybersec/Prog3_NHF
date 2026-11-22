@@ -169,10 +169,13 @@ public class NetworkCanvas extends JPanel {
                     if(lastclicked != null && lastclicked.equals(hit) && ((System.nanoTime() - lastclickedtime) / 1_000_000_000.0) < 1){
                         List<Protocol> prs = new ArrayList<>();
                         String res = "";
+                        res += "Status: ";
+                        if(hit.status()) res += "Online\n";
+                        else res += "Offline\n";
                         if(hit.isClient()){
                             ClientNode cn = (ClientNode) hit;
                             prs = cn.getProtocols();
-                            res = "Protocol(s):   ";
+                            res += "Protocol(s):   ";
                             for(Protocol p : prs){
                                 res += p.getName() + ", ";
                             }
@@ -180,12 +183,12 @@ public class NetworkCanvas extends JPanel {
                         }
                         else if(hit.isClever()){
                             CleverNode cl = (CleverNode) hit;
-                            res = "Protocol:   ";
+                            res += "Protocol:   ";
                             res += cl.protocol.getName();
                         }
                         else{
                             ServerNode sn = (ServerNode) hit;
-                            res = "Capacity/Used: " + sn.getCapacity() + "/" + sn.getUsed() + "\n";
+                            res += "Capacity/Used: " + sn.getCapacity() + "/" + sn.getUsed() + "\n";
                             res += "broker(topic, brokers):\n";
                             Map<String, Set<NetworkNode>> topip = sn.getBroker();
                             for(Map.Entry<String, Set<NetworkNode>> entry : topip.entrySet()){
@@ -204,11 +207,29 @@ public class NetworkCanvas extends JPanel {
                         textArea.setWrapStyleWord(true);
                         textArea.setOpaque(false);
 
+                        JPanel infopanel = new JPanel(new BorderLayout(0, 8));
+
+                        JButton activate = new JButton("Activate");
+                        JButton deactivate = new JButton("Deactivate");
+                        JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+
+                        activate.addActionListener(al -> {
+                            controller.getSelectedNode().activate();
+                        });
+                        deactivate.addActionListener(al -> {
+                            controller.getSelectedNode().deactivate();
+                        });
+
+                        btnWrapper.add(activate);
+                        btnWrapper.add(deactivate);
+
                         JScrollPane scrollPane = new JScrollPane(textArea);
                         scrollPane.setPreferredSize(new Dimension(350, 200));
                         scrollPane.setBorder(null);
+                        infopanel.add(scrollPane, BorderLayout.CENTER);
+                        infopanel.add(btnWrapper, BorderLayout.SOUTH);
 
-                        JOptionPane.showMessageDialog(frame, scrollPane, "Infos", JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.showMessageDialog(frame, infopanel, "Infos", JOptionPane.INFORMATION_MESSAGE);
                     }else{
                         lastclicked = hit;
                         lastclickedtime = System.nanoTime();

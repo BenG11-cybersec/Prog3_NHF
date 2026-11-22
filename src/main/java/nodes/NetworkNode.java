@@ -24,7 +24,7 @@ public abstract class NetworkNode {
         name = n;
         ip = i;
         pos = p;
-        onoff = false;
+        onoff = true;
         String str = UUID.randomUUID().toString();
         cipher = new Cipher(str);
         privatekey = str;

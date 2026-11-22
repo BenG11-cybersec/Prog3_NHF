@@ -1,9 +1,9 @@
-# Osztálydiagram és Osztálydokumentáció
+# Dokumentáció
+## Horváth Benedek Sámuel - EQ6ONB
 
- Az **osztálydiagram** egy **UML osztálydiagramot** jelent. Ezen minden osztály egy téglalap (három részre osztva: fent az osztály neve, középen a mezői/attribútumai, alul a metódusai), és nyilak mutatják a közöttük lévő kapcsolatokat:
-* **Öröklődés (üres háromszög végű nyíl):** pl. `ServerNode`, `ClientNode` és `CleverNode` mutat a `NetworkNode`-ra.
-* **Tartalmazás (rombusz végű vonal):** pl. a `NetworkModel` tartalmazza a `Room`-okat, a `Room` pedig a `NetworkNode`-okat.
-* **Használat / kapcsolat (sima nyíl):** pl. a `MainFrame` használja a `NetworkController`-t és a `NetworkCanvas`-t.
+## Osztálydiagram
+![osztálydiagram](src/main/resources/osztalydiagram.png)
+
 
 ---
 
@@ -22,7 +22,7 @@ A bal oldali fa egy-egy kattintható sorát (modell, szoba vagy eszköz) valós�
 ---
 
 ### `MainFrame`
-A program főablaka, ami összefogja a menüt, a felső gombsort, a bal oldali fát, a középső rajzfelületet és az alsó naplót.
+A program főablaka, ami összefogja a menüt, a felső gombsort, a bal oldali fát, a középső rajzfelületet és az alsó logot.
 
 **Attribútumok:**
 * `menuNew`, `menuSave`, `menuLoad`: A felső File menü menüpontjai új modell készítéséhez, mentéshez és betöltéshez.
@@ -265,3 +265,216 @@ Egyszerű betűeltolásos titkosító osztály, ami a HTTP üzenetek kódolásá
 * `Cipher(String pk)`: Elmenti a megadott titkos kulcsot.
 * `encode(String m)`: Kódolja az üzenet betűit a kulcs alapján, a többi karaktert pedig változatlanul hagyja.
 * `decode(String m, String check)`: Ellenőrzi, hogy jó-e a kulcs (ha nem, hibát dob), majd visszaállítja az eredeti szöveget.
+
+---
+
+### `Package`
+Az üzeneteket ebbe csomagolja feladó, benne a cél ip-vel vagy topic-al, a közvetítő szerever ip címével és a használt protokollal.
+
+**Attribútumok:**
+* `message`: Ebben lesz eltárolva az üzenet.
+* `where`: Itt vana cél ip vagy topic.
+* `server`: A közvetítő szerver ip címe.
+* `protocol`: A használt protokoll.
+
+**Metódusok:**
+* `Package(String m, String w, String s, Protocol p)`: A konstruktorban megadott adatok lesznek tárolva az adott csomagban.
+
+---
+
+### `Position`
+Ez az osztály tárolja egy adott eszköz pozicióját a rajzvászonon.
+
+**Attribútumok:**
+* `x`: Ez tárolja az X tengelyen való pozicióját.
+* `y`: Ez tárolja az Y tengelyen való pozicióját.
+
+**Metódusok:**
+* `Position(int a, int b)`: Itt kell beállítani az alap poziciót, amit majd késöbb lehet változtatni.
+* `distance(Position p)` : Visszadja a távolságot a paraméterül kapott pozició és azon pozicó között, amire meghívták ezt a függvényt.
+
+---
+
+## `Protocols` csomag
+
+### `Protocol`
+Ez a protokolok absztrakt ősosztálya, amely tartalmazza az összes alapvető függényüket
+
+**Attribútumok:**
+* `name`: Tárolja az adott protokoll nevét.
+
+**Metódusok:**
+* `Protocol(String n)` : A konstruktorban meg kell adni z adott protokoll nevét, amit eltárol a `name` vátozóba.
+* `pack(String mess, String wh,String se)` : A kapott paraméterek alapján létrehoz egy új csomagot.
+* `isMQTT()`: Azt mondja meg, hogy az adott protokoll MQTT protokoll-e. Alapértelmezésként hamisat ad vissza.
+* `getName()`: Visszaadja a protokoll nevét.
+* `equals(Object o)` : Az .equals függvény felüldefiniálása, hogy két protokoll objektumot a nevük alapján hasonlítson össze.
+* `hashCode()` : Szintén egy felüldefiniálás, hogy ezen összehasonlítás elvégézése is a név alapján működjön.
+
+---
+
+### `HTTP`
+A `Protocol` oszály egy leszármazottja, amely a HTTP protokollt jelenti
+
+**Metódusok:**
+* `HTTP (String name)`: Itt lehet beállítani a protokoll nevét ami csak "HTTP" lehet.
+
+---
+
+### `MQTT`
+A `Protocol` oszály egy leszármazottja, amely az MQTT protokollt jelenti
+
+**Metódusok:**
+* `MQTT (String name)`: Itt lehet beállítani a protokoll nevét ami csak "MQTT" lehet.
+* `isMQTT()`: Felüldefiniálja az ősosztály függvényét, hogy igazat adjon vissza.
+
+---
+
+# `exceptions` csomag
+
+### `InvalidProtocol`
+
+A futás idejű kivételek (`RuntimeException`) leszármazottja. Érvénytelen vagy nem támogatott protokoll használatakor dobódik (például ha egy kliens vagy okoseszköz olyan protokollt próbál alkalmazni egy művelet során, amit nem támogat).
+
+**Metódusok:**
+* `InvalidProtocol(String message)`: Létrehozza a kivétel objektumot a megadott hibaüzenettel.
+
+---
+
+### `NetworkNodeNotExists`
+
+A futás idejű kivételek (`RuntimeException`) leszármazottja. Arra az esetre szolgál, amikor egy megadott IP-című vagy nevű hálózati eszköz nem található a modellben vagy az adott szobában.
+
+**Metódusok:**
+* `NetworkNodeNotExists(String message)`: Létrehozza a kivétel objektumot a megadott hibaüzenettel.
+
+---
+
+### `TopicDoesNotExists`
+
+A futás idejű kivételek (`RuntimeException`) leszármazottja. Akkor dobódik, amikor egy nem létező vagy még fel nem vett MQTT topicra próbál feliratkozni vagy hivatkozni az alkalmazás vagy egy eszköz.
+
+**Metódusok:**
+* `TopicDoesNotExists(String message)`: Létrehozza a kivétel objektumot a megadott hibaüzenettel.
+
+---
+
+### `UnAuthorizedNode`
+
+A futás idejű kivételek (`RuntimeException`) leszármazottja. Jogosulatlan hálózati művelet esetén dobódik (például ha egy eszköz olyan szerveren keresztül próbál üzenetet küldeni, amelyhez nincs csatlakoztatva).
+
+**Metódusok:**
+* `UnAuthorizedNode(String str)`: Létrehozza a kivétel objektumot a megadott hibaüzenettel.
+
+
+# Felhasználói Kézikönyv – Okosotthon modellező 
+Az alkalmazás alapvető funkciója, hogy segítse átlátni a felhasználó által épített hálózatot , teszi ezt, úgy hogy vizuálisan megjeleníti az eszközöket és azok kacsolatait, illetve sok más étékes információt. A program működését és használatát az alábbi leírásban mutatom be.
+
+
+---
+
+## 1. A Felület Felépítése
+
+Az alkalmazás ablaka 4 fő részre oszlik:
+
+1. **Felső Menüsor és Eszköztár (Toolbar):**
+   * **File menü:** Új modell létrehozása, meglévő mentése vagy betöltése.
+   * **Gombsor:** Gyorsgombok szobák, eszközök felvételéhez, üzenetküldéshez, MQTT feliratkozáshoz, kapcsolatok kezeléséhez és elemek törléséhez.
+2. **Bal oldali Struktúra Fa (Projekt Fa):**
+   * Kilistázza a létrehozott hálózati modelleket, a bennük lévő szobákat, valamint a szobákban található szervereket, klienseket és okoseszközöket.
+3. **Középső Rajzvászon (Canvas):**
+   * Vizuálisan jeleníti meg az eszközöket és a közöttük lévő kapcsolatokat.
+   * Nyomon követheti az egérrel mozgatható ikonokat és az üzenetek útját jelző mozgó piros pontokat.
+4. **Alsó Napló (Log Area):**
+   * Szövegesen megjeleníti a hálózatban történő eseményeket: üzenetek elküldését, titkosítását, továbbítását és beérkezését.
+
+---
+
+## 2. Első Lépések: Hálózat Felépítése
+
+### 2.1. Új Modell Létrehozása
+1. Kattintson a felső **File -> New Model** menüpontra.
+2. A felugró ablakban adja meg a hálózati modell nevét (pl. *Otthoni_Hálózat*).
+3. Az új modell megjelenik a bal oldali fában.
+
+### 2.2. Szoba Hozzáadása
+1. Jelölje ki az aktív modellt a bal oldali fában.
+2. Kattintson az **New Room** gombra a felső eszköztárban.
+3. Adja meg a szoba nevét (pl. *Nappali* vagy *Konyha*).
+
+---
+
+## 3. Eszközök Felvétele és Kezelése
+
+### 3.1. Új Eszköz Létrehozása
+Kattintson az **New Device** gombra. A felugró ablakban adja meg az eszköz alapadadatait:
+* **Név:** Az eszköz egyedi megnevezése (pl. *Raspberrry*, *Telefon*, *OkosRedőny*, stb...).
+* **IP-cím:** Egyedi hálózati azonosító (pl. `192.168.1.10`). *Fontos: Egy modellen belül két eszköznek nem lehet azonos IP-címe!*
+* **Típus kiválasztása:**
+  1. **Szerver (ServerNode):** Meg kell adni a maximális **Kapacitást** (hány eszköz csatlakozhat hozzá egyidejűleg).
+  2. **Kliens (ClientNode):** Kiválasztható, hogy mely protokollokat támogatja (HTTP, MQTT vagy mindkettő).
+  3. **Okoseszköz (CleverNode):** Egyetlen protokollt (HTTP vagy MQTT) használhat.
+* **MQTT Topics:** Amennyiben protokollnak MQTT-t válaszotta egy okoseszköz hozzáadásánál, akkor megjelenik egy új rész, ahol legfeljebb 3 topicot lehet megdani, amit ez az adott okoseszköz használ és később kliensek ezekre a topicokra tudnak feliratkozni és üzenetet küldeni. A topic beírása után a szöveges mezőbe a `+` gombbal lehet hozzáadni és a `-` gombbal lehet törlöni a kijelölt topicokat.
+
+> **Fontos:** EGy szobába először egy szervert kell felvenn és csak ezután lehet más típusú eszközöket felvenni
+> **Megjegyzés:** Kliens és okoseszköz hozzáadásakor ki kell választania legalább egy olyan szervert a szobában, amelyhez az eszköz csatlakozik,!
+
+### 3.2. Eszközök Mozgatása és Adatainak Megtekintése
+* **Mozgatás:** Nyomja le az egér bal gombját a középső vásznon lévő eszköz ikonján, és húzza a kívánt helyre.
+* **Részletek megtekintése:** Kattintson **duplán** egy eszköz ikonjára a vásznon. Egy felugró ablak részletes tájékoztatást ad az eszköz állapotáról, IP-címéről, protokolljairól vagy a szerverre csatlakoztatott többi eszközről.
+
+---
+
+## 4. Kapcsolatok Kezelése
+
+* **Kapcsolat Hozzáadása (Add Connection):**
+  * Jelöljön ki egy kliens vagy okoseszközt, majd kattintson az **Add Connection** gombra ahol a model meglévő szervereihez való csatlakoztatást teheti meg, hogy kijelöli, mely szerverekhez akar csatlakozni.
+* **Kapcsolat Bontása (Remove Connection):**
+  * Meglévő eszköz és szerver közötti kapcsolat megszüntetésére szolgál.
+
+---
+
+## 5. Üzenetküldés és Szimuláció
+
+### 5.1. Üzenet Küldése (Send Message)
+1. Jelölje ki a küldő eszközt (Kliens vagy Okoseszköz) a fában vagy a vásznon.
+2. Kattintson a **Send Message** gombra.
+3. A felugró ablakban töltse ki a mezőket:
+   * **Üzenet szövege:** A továbbítani kívánt tartalom vagy parancs (pl. `TURN_ON`).
+   * **Protokoll kiválasztása:** HTTP vagy MQTT (kliensek esetén választható).
+   * **Szerver kiválasztása:** Melyik szerveren vgay szervereken keresztül haladjon át az üzenet.
+   * **Célállomás kiválasztása:** A célba vett eszköz IP-címe vagy topic neve protokoltól függően.
+4. Kattintson az **OK** gombra.
+
+### 5.2. Mi történik a szimuláció során?
+* **Animáció:** A középső rajzfelületen egy **piros pont** indul el a küldő eszköztől a szerver felé, majd a szervertől a célállomásig(vagy MQTT esetén minden topicra feliratkozott eszközhöz).
+* **HTTP Üzenetek:** Az üzenet tartalma automatikusan titkosításra kerül a küldő oldalon, és csak a célállomás képes azt visszafejteni a saját titkos kulcsával.
+* **Naplózás:** Az alsó szövegdobozban lépésről lépésre látható az üzenet útja, a titkosított és a visszafejtett szöveg.
+
+### 5.3. MQTT Feliratkozás (Subscribe MQTT)
+1. Jelöljön ki egy MQTT-t támogató kliens eszközt.
+2. Kattintson a **Subscribe** gombra.
+3. Válassza ki a kívánt **Topic** (témakör) nevét (pl. `otthon/vilagitas`).
+4. Ha egy másik eszköz erre a topicra küld üzenetet a szerver irányába, a feliratkozott eszköz automatikusan megkapja azt.
+
+---
+
+## 6. Elemek Törlése
+
+* **Eszköz törlése (Remove Device):** Jelölje ki az eszközt és kattintson a **Remove Device** gombra.
+  * *Biztonsági szabály:* Egy szoba legutolsó szervere nem törölhető, ha nem maradna a szobában más szerver.
+* **Szoba törlése (Remove Room):** Törli a szobát és a benne található összes eszközt.
+* **Modell törlése (Remove Model):** Törli a teljes hálózati modellt.
+
+---
+
+## 7. Mentés és Betöltés
+
+1. **Mentés (Save):**
+   * Kattintson a **File -> Save** opcióra.
+   * Adja meg a fájl nevét kiterjesztés nélkül a felugró ablakban.
+   * A program minden modellt, szobát, eszközt és MQTT feliratkozást elment egy JSON formátumú fájlba.
+2. **Betöltés (Load):**
+   * Kattintson a **File -> Load** opcióra.
+   * Adja meg a fájl nevét kiterjesztés nélkül a felugró ablakban.
+   * A megadott mentési fájlból a hálózati topológia és az eszközök kapcsolatai hiánytalanul helyreállnak.

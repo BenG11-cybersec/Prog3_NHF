@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.text.NumberFormat;
+import java.util.Iterator;
 
 import javax.swing.*;
 import javax.swing.text.NumberFormatter;
@@ -69,7 +70,7 @@ public class MainFrame extends JFrame {
         toolBar.setFloatable(false);
         btnAddRoom = new JButton("New Room");
         btnAddDevice = new JButton("New Device");
-        btnSendMsg = new JButton("Test Message");
+        btnSendMsg = new JButton("Send Message");
         btnRemoveModel = new JButton("Remove Model");
         btnRemoveRoom = new JButton("Remove Room");
         btnRemoveDevice = new JButton("Remove Device");
@@ -424,6 +425,10 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this, "Can't send message from a server", "Invalid Device", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        if(!controller.getSelectedNode().status()){
+            JOptionPane.showMessageDialog(this, "Can't send message as the device is offline", "Offline Device", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         JTextField messageField = new JTextField(40);
         
@@ -661,34 +666,51 @@ public class MainFrame extends JFrame {
                         where = after;
                     }
                     try{
+                        Boolean skip;
+                        String res;
                         if (controller.getSelectedNode().isClient()) {
                             Protocol pr = "MQTT".equals(protocol) ? new MQTT("MQTT") : new HTTP("HTTP");
-                            appendLog(controller.sendClever(message, where, sn.getIp(), pr));
+                            res = controller.sendClever(message, where, sn.getIp(), pr, this);
                             
                         } else if (controller.getSelectedNode().isClever()) {
-                            appendLog(controller.sendClient(message, where, sn.getIp()));
+                            res = controller.sendClient(message, where, sn.getIp(), this);
+                        }else{
+                            res = null;
                         }
                         NetworkNode sender = controller.getSelectedNode();
                         String targetWhere = where;
+                        skip = res != null && "Fault".equals(res.substring(0,5));
+                        if(res == null) return;
+                        appendLog(res);
 
+                        //Here starts the animation, but only if the sending was correct
                         if ("MQTT".equals(protocol)) {
                             // 1. jump : sender to broker then 2. jump: broker to all receiver once
                             canvas.animateMessage(sender, sn, () -> {
                                 Set<NetworkNode> subscribers = sn.getBroker().get(targetWhere);
+                                if(skip){
+                                    //If there is a deactivated device among subscribers we remove it
+                                    Iterator<NetworkNode> it = subscribers.iterator();
+                                    while(it.hasNext()){
+                                        NetworkNode nn = it.next();
+                                        if(!nn.status()) it.remove();
+                                    }
+                                }
                                 if (subscribers != null) {
                                     for (NetworkNode sub : subscribers) {
                                         canvas.animateMessage(sn, sub);
                                     }
                                 }
                             });
-                        } else {
+                        } 
+                        else if(!skip){
                             // 1. from sender to server and if it finished the 2. jump comes from server and goes to the receiver
                             NetworkNode targetNode = sn.find(targetWhere);
                             canvas.animateMessage(sender, sn, () -> {
                                 canvas.animateMessage(sn, targetNode);
                             });
                         }
-                    }catch(Exception ex){
+                    } catch(Exception ex){
                         appendLog("Send failed: " + ex.getMessage());
                         JOptionPane.showMessageDialog(this, ex.getMessage(), "Send Error", JOptionPane.ERROR_MESSAGE);
                     }
