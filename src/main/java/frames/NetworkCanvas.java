@@ -80,6 +80,12 @@ public class NetworkCanvas extends JPanel {
         loadIcons();
         initMouseListeners();
         initAnimationTimer();
+        // Keeps the online/offline status glow smoothly pulsing (~20 FPS)
+        new Timer(50, e -> {
+            if (getActiveModel() != null) {
+                repaint();
+            }
+        }).start();
     }
 
     // Initializes the Swing timer (~60 FPS) that drives packet animations
@@ -313,7 +319,7 @@ public class NetworkCanvas extends JPanel {
         super.paintComponent(g);
 
         Graphics2D g2d = (Graphics2D) g;
-        // Smooth edges for lines, shapes, text, and scaled icons
+        //Smooth edges for lines, shapes, text, and scaled icons
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
@@ -417,18 +423,40 @@ public class NetworkCanvas extends JPanel {
             g2d.drawOval(topLeftX - 4, topLeftY - 4, NODE_SIZE + 8, NODE_SIZE + 8);
         }
 
-        // Choose the icon for this node type
         BufferedImage icon = getIconForNode(node);
         if (icon != null) {
-            // Draw the loaded image scaled to NODE_SIZE x NODE_SIZE
             g2d.drawImage(icon, topLeftX, topLeftY, NODE_SIZE, NODE_SIZE, null);
         } else {
-            // Fallback colored circle if the PNG icon is missing
             drawFallbackShape(g2d, node, topLeftX, topLeftY, cx, cy);
         }
-
-        // Draw centered labels (Name, IP, Room) underneath the icon
+        drawStatusDot(g2d, node, topLeftX, topLeftY);
         drawNodeLabels(g2d, node, roomName, cx, topLeftY + NODE_SIZE + 14);
+    }
+
+    //drawing the status dots with pusling if its green
+    private void drawStatusDot(Graphics2D g2d, NetworkNode node, int topLeftX, int topLeftY) {
+        int dotSize = 10;
+        int cx = topLeftX + NODE_SIZE - 4;
+        int cy = topLeftY + 4;
+
+        if (node.status()) {
+            double pulse = (Math.sin(System.currentTimeMillis() / 350.0) + 1.0) / 2.0;
+
+            int glowSize = (int) (dotSize + 4 + pulse * 6);
+            int glowAlpha = (int) (40 + pulse * 110);
+            g2d.setColor(new Color(34, 197, 94, glowAlpha));
+            g2d.fillOval(cx - glowSize / 2, cy - glowSize / 2, glowSize, glowSize);
+
+            g2d.setColor(new Color(34, 197, 94));
+        } else {
+            g2d.setColor(new Color(220, 38, 38));
+        }
+
+        g2d.fillOval(cx - dotSize / 2, cy - dotSize / 2, dotSize, dotSize);
+
+        g2d.setColor(Color.WHITE);
+        g2d.setStroke(new BasicStroke(1.5f));
+        g2d.drawOval(cx - dotSize / 2, cy - dotSize / 2, dotSize, dotSize);
     }
 
     private BufferedImage getIconForNode(NetworkNode node) {
