@@ -59,7 +59,7 @@ public class ServerNode extends NetworkNode{
             return;
         }
         if (capacity <= connections.size()){
-            throw new IllegalStateException("Server capacity reached");
+            throw new IllegalStateException("Server capacity reached at server ip: " + ip);
         }
         addConnection(node);
     }
@@ -69,43 +69,49 @@ public class ServerNode extends NetworkNode{
     }
 
     @Override
-    public void send(Package p){
-        String goalip = p.where;
+    public String send(Package p){
         //Checks whether the goal device is connected to this server
         //if its connected then it send the packet, but if its not 
         //connected it throws NetworkNodeNotExists exception
         if(p.protocol.isMQTT()){
             String topic = p.where;
+            String str = "";
             if(broker.containsKey(topic)){
                 for(NetworkNode node : broker.get(topic)){
-                    node.get(p);
+                    str += node.get(p);
                 }
             }
             else{
                 throw new TopicDoesNotExists("The given topic(" + topic + ") does not exists");
             }
-            return;
+            return "ServerNode(ip: " + ip +") sent the message(" + p.message +") to topic: " + topic +"\n" + str;
         }
-    
+        String goalip = p.where;
         for(NetworkNode n : connections){
             if(n.getIp().equals(goalip)){
-                n.get(p);
-                return;
+                String str = n.get(p);
+                String s = "";
+                if(n.isClever()){
+                    s = "CleverNode";
+                }else{s = "ClientNode";}
+                return "ServerNode(ip: " + ip +") got then sent the message(" + p.message +") to "+ s +"(ip: "+ goalip + ")\n" + str;
             }
         }
         
         throw new NetworkNodeNotExists("This Device with ip address: " + goalip + " is not connected to this server with ip: " + ip);
     }
     @Override
-    public void get(Package p){
+    public String get(Package p){
+        String str = "";
         //Checks whether the right Server received it
         if(p.server.equals(ip)){
 
-            send(p);
+            str = send(p);
         }
         else{
             throw new NetworkNodeNotExists("IP conflict, MESSAGE STOPPED, this server: " + ip + ", routing/goal server: " + p.server);
         }
+        return str;
     }  
     public void suscribes(String topic, NetworkNode n){
         if(!connections.contains(n)) throw new NetworkNodeNotExists("The device(ip:" + n.getIp() + ") subscribing topic not connected to this server(ip: " + ip + ")");
@@ -116,5 +122,30 @@ public class ServerNode extends NetworkNode{
         if(n.getIp().equals(ip)) return n;
        }
        return null;
+    }
+    public Set<String> getTopics(){
+        return broker.keySet();
+    }
+    public void unsuscribe(NetworkNode n){
+        for(Map.Entry<String, Set<NetworkNode>> entry : broker.entrySet()){
+            if(entry.getValue().contains(n)) entry.getValue().remove(n);
+        }
+        broker.entrySet().removeIf(entry -> entry.getValue().isEmpty());
+    }
+    public Map<String, Set<NetworkNode>> getBroker(){
+        return broker;
+    }
+    public void removeFromBroker(NetworkNode nn){
+        for(Map.Entry<String, Set<NetworkNode>> entry : broker.entrySet()){
+            if(entry.getValue().contains(nn)){
+                entry.getValue().remove(nn);
+            }
+        }
+    }
+    public int getCapacity(){
+        return capacity;
+    }
+    public int getUsed(){
+        return connections.size();
     }
 }

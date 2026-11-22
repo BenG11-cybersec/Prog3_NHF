@@ -43,8 +43,11 @@ public class NetworkModel {
     public String toString(){
         return name;
     }
-    public final int treeID(){
-        return 0;
+    public Boolean Ipcheck(String ip){
+        for(Room room : rooms){
+            if(room.IPcheck(ip)) return true;
+        }
+        return false;
     }
     //
     private static Gson createGson() {
@@ -87,14 +90,20 @@ public class NetworkModel {
 
     // One model set up after load
     public void restore() {
-        for (Room r : rooms) {
-            Map<String, NetworkNode> ipMap = new HashMap<>();
+        if (rooms == null) {
+            rooms = new ArrayList<>();
+            return;
+        }
+        Map<String, NetworkNode> ipMap = new HashMap<>();
 
+        for (Room r : rooms) {
             for (NetworkNode n : r.getNodes()) {
                 n.initAfterLoad();
                 ipMap.put(n.getIp(), n);
             }
+        }
 
+        for (Room r : rooms) {
             for (NetworkNode n : r.getNodes()) {
                 for (String targetIp : n.getConnectedIps()) {
                     NetworkNode target = ipMap.get(targetIp);
@@ -104,12 +113,14 @@ public class NetworkModel {
                 }
                 if (n.isServer()) {
                     ServerNode server = (ServerNode) n;
-                    for (Map.Entry<String, Set<String>> entry : server.getSavedBrokerIps().entrySet()) {
-                        String topic = entry.getKey();
-                        for (String subIp : entry.getValue()) {
-                            NetworkNode subscriber = ipMap.get(subIp);
-                            if (subscriber != null) {
-                                server.suscribes(topic, subscriber);
+                    if (server.getSavedBrokerIps() != null) {
+                        for (Map.Entry<String, Set<String>> entry : server.getSavedBrokerIps().entrySet()) {
+                            String topic = entry.getKey();
+                            for (String subIp : entry.getValue()) {
+                                NetworkNode subscriber = ipMap.get(subIp);
+                                if (subscriber != null) {
+                                    server.suscribes(topic, subscriber);
+                                }
                             }
                         }
                     }
@@ -132,7 +143,7 @@ public class NetworkModel {
     public static List<NetworkModel> loadAll(String filename) throws IOException {
         List<NetworkModel> loadedModels;
         try (FileReader reader = new FileReader(filename)) {
-            java.lang.reflect.Type setType = new com.google.gson.reflect.TypeToken<Set<NetworkModel>>(){}.getType();
+            java.lang.reflect.Type setType = new com.google.gson.reflect.TypeToken<List<NetworkModel>>(){}.getType();
             loadedModels = createGson().fromJson(reader, setType);
         }
         if (loadedModels == null) {
@@ -142,5 +153,12 @@ public class NetworkModel {
             m.restore();
         }
         return loadedModels;
+    }
+    public NetworkNode findNode(String str){
+        for(Room room : rooms){
+            NetworkNode nn = room .findNode(str);
+            if(nn != null) return nn;
+        }
+        return null;
     }
 }

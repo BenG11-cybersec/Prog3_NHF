@@ -1,7 +1,10 @@
 package frames;
 
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.tree.DefaultTreeModel;
 import nodes.*;
+import protocols.Protocol;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -34,14 +37,25 @@ public class NetworkController {
         this.selectedNode = null;
     }
 
-    public void addDeviceToSelectedRoom(NetworkNode node) {
+    public void addServer(ServerNode node) {
         if (selectedRoom == null) {
             throw new IllegalStateException("No room selected");
         }
-        if (selectedRoom.IPcheck(node.getIp())) {
+        if (currentModel.Ipcheck(node.getIp())) {
             throw new IllegalArgumentException("This ip is already in use. Try a new one!");
         }
-        selectedRoom.addNode(node);
+        selectedRoom.addServer(node);
+        this.selectedNode = node;
+    }
+
+    public void addClientOrClever(NetworkNode node, List<ServerNode> server) {
+        if (selectedRoom == null) {
+            throw new IllegalStateException("No room selected");
+        }
+        if (currentModel.Ipcheck(node.getIp())) {
+            throw new IllegalArgumentException("This ip is already in use. Try a new one!");
+        }
+        selectedRoom.addClientOrClever(node, server);
         this.selectedNode = node;
     }
 
@@ -55,6 +69,33 @@ public class NetworkController {
         this.selectedRoom = null;
         this.selectedNode = null;
     }
+
+    public String sendClient(String mess, String to, String ser){
+        CleverNode cl =  (CleverNode) this.selectedNode;
+        return cl.protocolpack(mess,to,ser);
+    }
+    public String sendClever(String mess, String to, String ser, Protocol pr){
+        ClientNode cl =  (ClientNode) this.selectedNode;
+        return cl.protocolpack(mess,to,ser, pr);
+    }
+
+    private String formatProtocols(NetworkNode device){
+    if (device.isClever()) {
+        CleverNode clever = (CleverNode) device;
+        return clever.protocol != null ? clever.protocol.name : "None";
+    }
+    if (device.isClient()) {
+        ClientNode client = (ClientNode) device;
+        if (client.getProtocols() == null || client.getProtocols().isEmpty()) {
+            return "None";
+        }
+        return client.getProtocols().stream()
+                .map(p -> p.name)
+                .toList()
+                .toString();
+    }
+    return "";
+}
 
     public DefaultTreeModel buildTreeModel() {
         ActionTreeNode root = new ActionTreeNode("Projects", null);
@@ -74,7 +115,11 @@ public class NetworkController {
                 });
 
                 for (NetworkNode device : room.getNodes()) {
-                    ActionTreeNode deviceNode = new ActionTreeNode(device.getName() + " (" + device.getIp() + ")", () -> {
+                    String protoInfo = formatProtocols(device);
+                    String label = device.getName() + " (" + device.getIp() + ")"
+                        + (protoInfo.isEmpty() ? "" : " [" + protoInfo.substring(1,protoInfo.length()-1) + "]");
+                    
+                    ActionTreeNode deviceNode = new ActionTreeNode(label, () ->{
                         this.currentModel = model;
                         this.selectedRoom = room;
                         this.selectedNode = device;
@@ -124,5 +169,53 @@ public class NetworkController {
         this.currentModel = nd; 
         this.selectedRoom = null;
         this.selectedNode = null;
+    }
+    public Boolean removeModel(){
+        if(currentModel == null) return false;
+        models.remove(currentModel);
+        currentModel = null;
+        selectedRoom = null;
+        selectedNode = null;
+        return true;
+    }
+    public Boolean removeRoom(){
+        if(selectedRoom == null) return false;
+        for(NetworkModel nm : models){
+            if(nm.getRooms().contains(selectedRoom)){
+                selectedRoom.deleteNodes();
+                nm.getRooms().remove(selectedRoom);
+                selectedRoom = null;
+                selectedNode = null;
+                return true;
+            }
+        }
+        return false;
+    }
+    public Boolean removeDevice(JFrame frame){
+        if(selectedNode == null) return false;
+        for(NetworkModel nm : models){
+            for(Room room : nm.getRooms()){
+                if(room.getNodes().contains(selectedNode)){
+                    if(selectedNode.isServer()){
+                        Boolean moreserver = false;
+                        for(NetworkNode nn : room.getNodes()){
+                            if(nn.isServer() && !nn.equals(selectedNode)) moreserver = true;
+                        }
+                        if(!moreserver){
+                            JOptionPane.showMessageDialog(frame, "Cannot delete the last server of the room!", "No Server Would Left In Room", JOptionPane.WARNING_MESSAGE);
+                            return false;
+                        }
+                    }
+                    selectedNode.delete();
+                    room.getNodes().remove(selectedNode);
+                    selectedNode = null;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    public List<NetworkModel> getModels(){
+        return models;
     }
 }

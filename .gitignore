@@ -7,3 +7,10 @@
 # IDE files
 .idea/
 .vscode/
+
+# Maven target directory
+.target/
+
+#random files
+basic
+test

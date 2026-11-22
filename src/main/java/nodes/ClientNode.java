@@ -10,8 +10,8 @@ import support.Package;
 import support.Position;
 
 public class ClientNode extends NetworkNode {
-    String lastmessage;
-    List<Protocol> protocols;
+    public String lastmessage;
+    private List<Protocol> protocols;
     public ClientNode(String n, String i, Position p, List<Protocol> pr){
         super(n,i,p);
         lastmessage = "";
@@ -28,7 +28,7 @@ public class ClientNode extends NetworkNode {
     public boolean isClient(){
         return true;
     }
-    public void protocolpack(String m, String w, String s, Protocol pr){
+    public String protocolpack(String m, String w, String s, Protocol pr){
         NetworkNode res = null;
         if(!protocols.contains(pr)){
             throw new InvalidProtocol("You have given invalid protocol which ip: " + ip + ", can't do!");
@@ -50,23 +50,26 @@ public class ClientNode extends NetworkNode {
             m = res.cipher.encode(m);
         }
         Package p = pr.pack(m,w,s);
-        send(p);
+        return "Packed the message ready for sending!\n" + send(p);
     }
     @Override 
-    public void send(Package p){
+    public String send(Package p){
         for(NetworkNode n : connections){
             if(n.getIp().equals(p.server)){
-                n.get(p);
-                return;
+                String str = n.get(p);
+                return "ClientNode(ip: " + ip + ") sent the message(" + p.message + ") to ServerNode(ip:" + p.server + "\n" + str;
             }
         }
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
-    public void get(Package p) throws UnAuthorizedNode {
+    public String get(Package p) throws UnAuthorizedNode {
         //Decode the message
         if(!p.protocol.isMQTT()) lastmessage = cipher.decode(p.message, privatekey);
         else lastmessage = p.message;
-
+        return "ClientNode(ip: " + ip + ") got the message(" + lastmessage + ") from ServerNode(ip: " + p.server + ")\n";
+    }
+    public List<Protocol> getProtocols(){
+        return protocols;
     }
 
 }

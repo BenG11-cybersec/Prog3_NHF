@@ -19,8 +19,8 @@ public class Cipher {
                 res += m.charAt(i);
                 continue;
             }
-            temp += table.indexOf(private_key.charAt(k));
-            temp = temp % table.length();
+            int shift = private_key.charAt(k) % table.length();
+            temp = (temp + shift) % table.length();
             res += table.charAt(temp);
             k = (k + 1) % private_key.length();
         }
@@ -36,8 +36,8 @@ public class Cipher {
                 res += m.charAt(i);
                 continue;
             }
-            temp -= table.indexOf(private_key.charAt(k));
-            temp = temp % table.length();
+            int shift = private_key.charAt(k) % table.length();
+            temp = (temp - shift) % table.length();
             if(temp < 0) temp += table.length();
             res += table.charAt(temp);
             k = (k + 1) % private_key.length();

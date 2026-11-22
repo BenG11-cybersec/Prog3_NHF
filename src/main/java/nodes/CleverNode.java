@@ -6,8 +6,8 @@ import support.Package;
 import support.Position;
 
 public class CleverNode extends NetworkNode{
-    String state;
-    Protocol protocol;
+    public String state;
+    public Protocol protocol;
     public CleverNode(String n, String i, Position p, Protocol pr){
         super(n,i,p);
         state = "";
@@ -24,7 +24,7 @@ public class CleverNode extends NetworkNode{
     public boolean isClever(){
         return true;
     }
-    public void protocolpack(String m, String w, String s){
+    public String protocolpack(String m, String w, String s){
         NetworkNode res = null;
         //Find the goal device
         if(!protocol.isMQTT()){
@@ -44,20 +44,21 @@ public class CleverNode extends NetworkNode{
         }
         
         Package p = protocol.pack(m,w,s);
-        send(p);
+        return "Packed the message ready for sending!\n" + send(p);
     }
     @Override
-    public void send(Package p){
+    public String send(Package p){
         for(NetworkNode n : connections){
             if(n.getIp().equals(p.server)){
-                n.get(p);
-                return;
+                String str = n.get(p);
+                return "CleverNode(ip: " + ip + ") sent the message(" + p.message + " to ServerNode\n" + str;
             }
         }
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
-    public void get(Package p){
+    public String get(Package p){
         if(!p.protocol.isMQTT()) state = cipher.decode(p.message, privatekey);
         else state = p.message;
+        return "CleverNode(ip: " + ip + ") got the message(" + state + ") from ServerNode(ip: " + p.server + ")\n";
     }
 }

@@ -2,6 +2,7 @@ package nodes;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.List;
 
 public class Room {
     //The name of the romm
@@ -12,8 +13,21 @@ public class Room {
         nodes = new HashSet<>();
         this.name = n;
     }
-    public void addNode(NetworkNode n){
+    public void addServer(NetworkNode n){
         nodes.add(n);
+    }
+    public void addClientOrClever(NetworkNode n, List<ServerNode> servers){
+        nodes.add(n);
+        if(n.isClever()){
+            CleverNode clever = (CleverNode) n;
+            for(ServerNode s : servers)
+                clever.connect(s);
+        }
+        else if(n.isClient()){
+            ClientNode client = (ClientNode) n;
+            for(ServerNode s : servers)
+                client.connect(s);
+        }
     }
     public void removeNode(NetworkNode n){
         nodes.remove(n);
@@ -36,7 +50,19 @@ public class Room {
     public String toString() {
         return name;
     }
-    public final int treeID(){
-        return 1;
+    public final Boolean containsServer(){
+        for(NetworkNode n : nodes){
+            if(n.isServer()) return true;
+        }
+        return false;
+    }
+    public NetworkNode findNode(String str){
+        for(NetworkNode nn : nodes){
+            if(nn.getIp().equals(str)) return nn;
+        }
+        return null;
+    }
+    public void deleteNodes(){
+        for(NetworkNode nm : nodes) nm.delete();
     }
 }

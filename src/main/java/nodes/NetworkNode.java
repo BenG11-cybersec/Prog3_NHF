@@ -69,6 +69,10 @@ public abstract class NetworkNode {
     //all its connections
     public void delete(){
         for(NetworkNode n : new HashSet<>(connections)){
+            if(n.isServer()){
+                ServerNode sn = (ServerNode) n;
+                sn.unsuscribe(this);
+            }
             removeConnection(n);
         }
     }
@@ -76,11 +80,8 @@ public abstract class NetworkNode {
     public String toString(){
         return name + " (" + ip + ")";
     }
-    public final int treeID(){
-        return 2;
-    }
-    public abstract void send(Package p);
-    public abstract void get(Package p);
+    public abstract String send(Package p);
+    public abstract String get(Package p);
     public void activate(){
         onoff = true;
     }
