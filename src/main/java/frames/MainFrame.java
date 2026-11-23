@@ -532,10 +532,14 @@ public class MainFrame extends JFrame {
                         for(NetworkNode nn : sn.getConnections()){
                             if(nn.isClient()){
                                 ClientNode cl = (ClientNode) nn;
-                                if("MQTT".equals(selprot)){    
+                                if("MQTT".equals(selprot)){
                                     Protocol temp = new MQTT("");
                                     if(cl.getProtocols().contains(temp)){
-                                        for(String t : sn.getTopics()) goalNode.addElement(t);
+                                        for(String t : sn.getTopics()){
+                                            if(!goalNode.contains(t)){
+                                                goalNode.addElement(t);
+                                            }
+                                        }
                                     }
                                 }else{
                                     Protocol temp = new HTTP("");
