@@ -52,8 +52,8 @@ The simulator organizes networks into a three-level hierarchy: **Network Model �
   6. *Note: Only an activated(online) device can send message!*
 
 ### 6. Save and Load Networks
-* Use **File → Save (JSON)...** to export all models, room layouts, node coordinates, connections, and MQTT subscriptions into a JSON file.
-* Use **File → Load (JSON)...** to restore a previously saved workspace.
+* Use **File → Save (JSON)...** to export all models, room layouts, node coordinates, connections, and MQTT subscriptions into a JSON file. After clicking to save your project a window will pop up to write in the desired name of the file(without file extension) you want to save into.
+* Use **File → Load (JSON)...** to restore a previously saved workspace. After clicking you need to add the name of the file(without file extension) you want to load from a project
 
 ---
 
