@@ -33,11 +33,11 @@ The simulator organizes networks into a three-level hierarchy: **Network Model â
    * Select one or more servers from the list to connect to.
    * Choose the protocol (**HTTP**, **MQTT**, or **Both** for clients).
    * *Tip:* When creating an MQTT `CleverNode`, you can immediately register up to 3 MQTT topics in the dialog.
-4. The device by default is online(active), that ou can see from the pulsing green dots on the device image on the canvas. The user is able to deactivate(offline) the device(the process fro this is defined in the next(3.) paragraph).
+4. The device by default is online(active), that you can see from the pulsing green dots on the device image on the canvas. The user is able to deactivate(offline) the device(the process for this is defined in the next(3.) paragraph).
 
 ### 3. Arrange, Inspect, and Edit Connections
 * **Move devices:** Drag and drop any icon on the canvas to reposition it.
-* **Inspect details:** **Double-click** any node on the canvas to view its IP, status, protocols, server capacity usage, or active MQTT topics and subscribers. Under these infos there will two buttons: pressing **Activate** sets the device status for online, pressing **Deactivate** sets the device status offline.
+* **Inspect details:** **Double-click** any node on the canvas to view its IP, status, protocols, server capacity usage, or active MQTT topics and subscribers. Under these infos there will be two buttons: pressing **Activate** sets the device status online, pressing **Deactivate** sets the device status offline.
 * **Modify links:** Select a client or smart device and use **Add Connection** or **Remove Connection** to link/unlink servers.
 * **Delete items:** Use **Remove Device**, **Remove Room**, or **Remove Model** to clean up (the last server in a room cannot be deleted while devices depend on it).
 
