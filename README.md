@@ -49,7 +49,7 @@ The simulator organizes networks into a three-level hierarchy: **Network Model â
   3. Enter your message, pick the protocol (for clients), select the routing server(s), and choose the target device(s) or MQTT topic(s). The program will dinamically offer the devices or topics that are available to send message to based on the protocol(s) and server(s) you have choosen.
   4. Click **OK** to watch the red packet animate across the links and read the delivery trace in the bottom log panel.
   5. If one of the choosen devices or one of the devices that is connected to the choosen topics is offline(deactivate), then a warning message will pop up telling the user that sending to that device is not possible. Click **OK** to this warning and the process will continue.
-  *Note: Only an activated(online) device can send message!*
+  6. *Note: Only an activated(online) device can send message!*
 
 ### 6. Save and Load Networks
 * Use **File â†’ Save (JSON)...** to export all models, room layouts, node coordinates, connections, and MQTT subscriptions into a JSON file.
