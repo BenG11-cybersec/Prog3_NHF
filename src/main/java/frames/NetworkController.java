@@ -88,7 +88,7 @@ public class NetworkController {
             ServerNode sn = (ServerNode) nn2;
             Map<String, Set<NetworkNode>> broker = sn.getBroker();
             Set<NetworkNode> nodes = broker.get(to);
-            String res = "Fault, this(these) ip(s) are offline: ";
+            String res = "Fault, this ip is offline: ";
             Boolean isFault = false;
             for(NetworkNode n : nodes){
                 if(!n.status()){

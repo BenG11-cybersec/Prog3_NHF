@@ -430,7 +430,7 @@ public class MainFrame extends JFrame {
         //I add the servers the choosen device is connected to
         for(NetworkNode nn : controller.getSelectedNode().getConnections()){
             ServerNode sn = (ServerNode) nn;
-            serverNode.addElement(sn);
+            if(sn.status()) serverNode.addElement(sn);
         }
         JList<ServerNode> serverList = new JList<>(serverNode);
         serverList.setSelectionModel(new DefaultListSelectionModel() {
