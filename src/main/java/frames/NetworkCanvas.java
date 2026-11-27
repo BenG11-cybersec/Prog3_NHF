@@ -184,6 +184,7 @@ public class NetworkCanvas extends JPanel {
                         else res += "Offline\n";
                         if(hit.isClient()){
                             ClientNode cn = (ClientNode) hit;
+                            res += "Lastmessage: " + cn.lastmessage + "\n";
                             prs = cn.getProtocols();
                             res += "Protocol(s):   ";
                             for(Protocol p : prs){
@@ -193,6 +194,7 @@ public class NetworkCanvas extends JPanel {
                         }
                         else if(hit.isClever()){
                             CleverNode cl = (CleverNode) hit;
+                            res += "State: " + cl.state + "\n";
                             res += "Protocol:   ";
                             res += cl.protocol.getName();
                         }

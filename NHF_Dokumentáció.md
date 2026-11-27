@@ -416,8 +416,8 @@ Kattintson az **New Device** gombra. A felugró ablakban adja meg az eszköz ala
   3. **Okoseszköz (CleverNode):** Egyetlen protokollt (HTTP vagy MQTT) használhat.
 * **MQTT Topics:** Amennyiben protokollnak MQTT-t válaszotta egy okoseszköz hozzáadásánál, akkor megjelenik egy új rész, ahol legfeljebb 3 topicot lehet megdani, amit ez az adott okoseszköz használ és később kliensek ezekre a topicokra tudnak feliratkozni és üzenetet küldeni. A topic beírása után a szöveges mezőbe a `+` gombbal lehet hozzáadni és a `-` gombbal lehet törlöni a kijelölt topicokat.
 
-> **Fontos:** EGy szobába először egy szervert kell felvenn és csak ezután lehet más típusú eszközöket felvenni
-> **Megjegyzés:** Kliens és okoseszköz hozzáadásakor ki kell választania legalább egy olyan szervert a szobában, amelyhez az eszköz csatlakozik,!
+> **Fontos:** EGy szobába először egy szervert kell felvenni és csak ezután lehet más típusú eszközöket!
+> **Megjegyzés:** Kliens és okoseszköz hozzáadásakor ki kell választania legalább egy olyan szervert a szobában, amelyhez az eszköz csatlakozik!
 
 ### 3.2. Eszközök Mozgatása és Adatainak Megtekintése
 * **Mozgatás:** Nyomja le az egér bal gombját a középső vásznon lévő eszköz ikonján, és húzza a kívánt helyre.
