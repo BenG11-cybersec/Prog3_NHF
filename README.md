@@ -80,7 +80,7 @@ cd Prog3_NHF
 mvn test
 
 # Compile and start the application
-mvn compile exec:java -Dexec.mainClass="frames.MainFrame"
+mvn compile exec:java -Dexec.mainClass="Main"
 ```
 
-*(You can also run `frames.MainFrame` directly from IntelliJ IDEA or VS Code.)*
+*(You can also run `Main` directly from IntelliJ IDEA or VS Code.)*
