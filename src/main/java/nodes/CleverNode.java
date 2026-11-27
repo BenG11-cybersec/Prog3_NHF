@@ -13,17 +13,21 @@ public class CleverNode extends NetworkNode{
         state = "";
         protocol = pr;
     }
+    //The connectings to a server will be initiate through this method
     public void connect(ServerNode server){
         server.connect(this);
     }
 
+    //The disconnections will initiate from here
     public void disconnect(ServerNode server){
         server.disconnect(this);
     }
+    //With this we can check that even we have a NetworkModel object that in reality we have a CleverNode
     @Override
     public boolean isClever(){
         return true;
     }
+    //This method packs the messages started from this node in the desired way
     public String protocolpack(String m, String w, String s){
         NetworkNode res = null;
         //Find the goal device
@@ -46,6 +50,7 @@ public class CleverNode extends NetworkNode{
         Package p = protocol.pack(m,w,s);
         return "Packed the message ready for sending!\n" + send(p);
     }
+    //This method will send the packet made by the prevoius method to the choosen ServerNode
     @Override
     public String send(Package p){
         for(NetworkNode n : connections){
@@ -56,6 +61,8 @@ public class CleverNode extends NetworkNode{
         }
         throw new NetworkNodeNotExists("The connecting server not connceted to this(ip: " + ip + ") device");
     }
+    
+    //This method receives the packets
     public String get(Package p){
         if(!p.protocol.isMQTT()) state = cipher.decode(p.message, privatekey);
         else state = p.message;

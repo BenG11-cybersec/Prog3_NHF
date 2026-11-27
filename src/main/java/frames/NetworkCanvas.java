@@ -34,12 +34,12 @@ public class NetworkCanvas extends JPanel {
 
     private JFrame frame;
 
-    // Icons for each device type
+    //Icons for each device type
     private BufferedImage serverIcon;
     private BufferedImage clientIcon;
     private BufferedImage cleverIcon;
 
-    // Drag-and-drop state
+    //Drag-and-drop state
     private NetworkNode draggedNode = null;
     private int dragOffsetX = 0;
     private int dragOffsetY = 0;
@@ -47,9 +47,13 @@ public class NetworkCanvas extends JPanel {
     private NetworkNode lastclicked;
     private long lastclickedtime;
 
-    // Active message animations
+    //Active message animations
     private final List<PacketAnimation> activePackets = new ArrayList<>();
     private Timer animationTimer;
+
+    //For dynamic status feedback on the double-click pop up window 
+    private String res;
+    private JTextArea textArea;
 
     private static class PacketAnimation{
         final NetworkNode from;
@@ -80,7 +84,8 @@ public class NetworkCanvas extends JPanel {
         loadIcons();
         initMouseListeners();
         initAnimationTimer();
-        // Keeps the online/offline status glow smoothly pulsing (~20 FPS)
+
+        //Keeps the online/offline status glow smoothly pulsing
         new Timer(50, e -> {
             if (getActiveModel() != null) {
                 repaint();
@@ -88,7 +93,7 @@ public class NetworkCanvas extends JPanel {
         }).start();
     }
 
-    // Initializes the Swing timer (~60 FPS) that drives packet animations
+    //Initializes the Swing timer that drives packet animations
     private void initAnimationTimer() {
         animationTimer = new Timer(16, e -> {
             long now = System.currentTimeMillis();
@@ -105,7 +110,7 @@ public class NetworkCanvas extends JPanel {
                 }
             }
 
-            // Run chained animations after iteration to avoid ConcurrentModificationException
+            //Run chained animations after iteration to avoid ConcurrentModificationException
             for (Runnable cb : callbacks) {
                 cb.run();
             }
@@ -141,7 +146,6 @@ public class NetworkCanvas extends JPanel {
         repaint();
     }
 
-    // Loads PNG icons from the resources/icons folder
     private void loadIcons() {
         serverIcon = loadImage("/icons/server.png");
         clientIcon = loadImage("/icons/client.png");
@@ -151,7 +155,7 @@ public class NetworkCanvas extends JPanel {
     private BufferedImage loadImage(String resourcePath) {
         URL url = getClass().getResource(resourcePath);
         if (url == null) {
-            // Image not found yet, basic shapes will be placed there
+            //if image not found, basic shapes will be placed there
             return null;
         }
         try {
@@ -161,7 +165,7 @@ public class NetworkCanvas extends JPanel {
         }
     }
 
-    // Enables selecting and dragging devices directly on the canvas
+    //Enables selecting and dragging devices directly on the canvas
     private void initMouseListeners(){
         MouseAdapter mouseHandler = new MouseAdapter(){
             @Override
@@ -174,7 +178,7 @@ public class NetworkCanvas extends JPanel {
                     controller.setSelectedNode(hit);
                     if(lastclicked != null && lastclicked.equals(hit) && ((System.nanoTime() - lastclickedtime) / 1_000_000_000.0) < 1){
                         List<Protocol> prs = new ArrayList<>();
-                        String res = "";
+                        res = "";
                         res += "Status: ";
                         if(hit.status()) res += "Online\n";
                         else res += "Offline\n";
@@ -205,26 +209,43 @@ public class NetworkCanvas extends JPanel {
                             }
                         }
                         lastclicked = null;
-                        String info = "Name:   " + hit.getName() + "\nIp:   " + hit.getIp() + "\n" + res;
-
-                        JTextArea textArea = new JTextArea(info);
-                        textArea.setEditable(false);
-                        textArea.setLineWrap(true);
-                        textArea.setWrapStyleWord(true);
-                        textArea.setOpaque(false);
 
                         JPanel infopanel = new JPanel(new BorderLayout(0, 8));
 
                         JButton activate = new JButton("Activate");
                         JButton deactivate = new JButton("Deactivate");
                         JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+                        //The two buttons to be in the middle
+                        btnWrapper.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 50));
+                        btnWrapper.setOpaque(false);
+
+                        String info = "Name:   " + hit.getName() + "\nIp:   " + hit.getIp() + "\n" + res;
+
+                        textArea = new JTextArea(info);
+                        textArea.setEditable(false);
+                        textArea.setLineWrap(true);
+                        textArea.setWrapStyleWord(true);
+                        textArea.setOpaque(false);
 
                         activate.addActionListener(al -> {
+                            if(!hit.status()){
+                                String temp = "Status: Online" + res.substring(15);
+                                res = temp;
+                                textArea.setText("Name:   " + hit.getName() + "\nIp:   " + hit.getIp() + "\n" + res);
+                                textArea.setCaretPosition(0);
+                            }
                             controller.getSelectedNode().activate();
                         });
                         deactivate.addActionListener(al -> {
+                            if(hit.status()){
+                                String temp = "Status: Offline" + res.substring(14);
+                                res = temp;
+                                textArea.setText("Name:   " + hit.getName() + "\nIp:   " + hit.getIp() + "\n" + res);
+                                textArea.setCaretPosition(0);
+                            }
                             controller.getSelectedNode().deactivate();
                         });
+
 
                         btnWrapper.add(activate);
                         btnWrapper.add(deactivate);
@@ -250,7 +271,7 @@ public class NetworkCanvas extends JPanel {
                     int newX = e.getX() - dragOffsetX;
                     int newY = e.getY() - dragOffsetY;
 
-                    // Keep the node inside the visible canvas bounds
+                    //Keep the node inside the visible canvas bounds
                     newX = Math.max(NODE_RADIUS, Math.min(getWidth() - NODE_RADIUS, newX));
                     newY = Math.max(NODE_RADIUS, Math.min(getHeight() - NODE_RADIUS - 30, newY));
 
@@ -270,19 +291,19 @@ public class NetworkCanvas extends JPanel {
         addMouseMotionListener(mouseHandler);
     }
 
-    // Controller can use this when switching to a specific network model
+    //controller can use this when switching to a specific network model
     public void setModel(NetworkModel model) {
         this.model = model;
         repaint();
     }
 
-    // Always prefer the controller's active model so the canvas stays in sync automatically
+    //always prefer the controller's active model so the canvas stays in sync automatically
     private NetworkModel getActiveModel() {
         NetworkModel current = controller.getCurrentModel();
         return (current != null) ? current : this.model;
     }
 
-    // Collects every node from every room of the active model
+    //Collects every node from every room of the active model
     private List<NetworkNode> getAllNodes(NetworkModel activeModel) {
         List<NetworkNode> nodes = new ArrayList<>();
         if (activeModel == null || activeModel.getRooms() == null) {
@@ -296,10 +317,11 @@ public class NetworkCanvas extends JPanel {
         return nodes;
     }
 
-    // Finds the topmost node under the given mouse coordinates
+    //Finds the topmost node under the given mouse coordinates
     private NetworkNode findNodeAt(int mouseX, int mouseY) {
         List<NetworkNode> nodes = getAllNodes(getActiveModel());
-        // Iterate backwards so the node drawn on top is picked first
+        
+        //Iterate backwards so the node drawn on top is picked first
         for (int i = nodes.size() - 1; i >= 0; i--) {
             NetworkNode node = nodes.get(i);
             if (node.pos == null) {
@@ -337,13 +359,13 @@ public class NetworkCanvas extends JPanel {
             return;
         }
 
-        // Layer 1: Draw connection lines first so they appear behind the device icons
+        //Draw connection lines first so they appear behind the device icons
         drawConnections(g2d, allNodes);
 
-        // Layer 2: Draw traveling message packets along the connection lines
+        //Draw traveling message packets along the connection lines
         drawPackets(g2d, allNodes);
 
-        // Layer 3: Draw devices (icons or fallback shapes) and their labels
+        //Draw devices (icons or fallback shapes) and their labels
         for (Room room : activeModel.getRooms()) {
             boolean isSelectedRoom = room.equals(controller.getSelectedRoom());
             for (NetworkNode node : room.getNodes()) {
@@ -363,7 +385,7 @@ public class NetworkCanvas extends JPanel {
                 continue;
             }
             for (NetworkNode neighbor : node.getConnections()) {
-                // Draw each bidirectional edge only once
+                //Draw each bidirectional edge only once
                 if (neighbor.pos != null && !visited.contains(neighbor)) {
                     boolean highlighted = node.equals(controller.getSelectedNode())
                             || neighbor.equals(controller.getSelectedNode());
@@ -375,7 +397,7 @@ public class NetworkCanvas extends JPanel {
         }
     }
 
-    // Draws each active red dot interpolated along the line between from and to
+    //Draws each active red dot interpolated along the line between from and to
     private void drawPackets(Graphics2D g2d, List<NetworkNode> allNodes) {
         if (activePackets.isEmpty()) {
             return;
@@ -389,11 +411,9 @@ public class NetworkCanvas extends JPanel {
             int x = (int) Math.round(packet.from.pos.x + (packet.to.pos.x - packet.from.pos.x) * progress);
             int y = (int) Math.round(packet.from.pos.y + (packet.to.pos.y - packet.from.pos.y) * progress);
 
-            // Outer soft red glow
             g2d.setColor(new Color(235, 50, 50, 80));
             g2d.fillOval(x - 10, y - 10, 20, 20);
 
-            // Solid red dot with thin white border
             g2d.setColor(new Color(220, 38, 38));
             g2d.fillOval(x - 6, y - 6, 12, 12);
             g2d.setColor(Color.WHITE);
@@ -410,7 +430,7 @@ public class NetworkCanvas extends JPanel {
 
         boolean isSelected = node.equals(controller.getSelectedNode());
 
-        // Highlight ring for the selected node
+        //Highlight ring for the selected node
         if (isSelected) {
             g2d.setColor(new Color(52, 120, 246, 50));
             g2d.fillOval(topLeftX - 6, topLeftY - 6, NODE_SIZE + 12, NODE_SIZE + 12);

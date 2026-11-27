@@ -24,6 +24,8 @@ public class ServerNode extends NetworkNode{
         broker = new HashMap<>();
     }
 
+    //The GSON cannot directly save the broker variable as of the circular reference, therefore we only save
+    //ips for the NetworkNodes in savedBrokerIps
     @Override
     public void prepareForSave() {
         super.prepareForSave();
@@ -37,6 +39,7 @@ public class ServerNode extends NetworkNode{
         }
     }
 
+    //We initalize the broker variable after load from file and savedBrokerIps if that was empty when saving
     @Override
     public void initAfterLoad() {
         super.initAfterLoad();
@@ -54,6 +57,7 @@ public class ServerNode extends NetworkNode{
     public boolean isServer(){
         return true;
     }
+    //This method will be called from Clever- or ClientNode connect method
     public void connect(NetworkNode node){
         if (connections.contains(node)){
             return;
@@ -64,10 +68,12 @@ public class ServerNode extends NetworkNode{
         addConnection(node);
     }
 
+    //This method will be called from Clever- or ClientNode disconnect method
     public void disconnect(NetworkNode node){
         removeConnection(node);
     }
 
+    //This frowards the packet to the goal ip or the goal topic or signs if it doesn't connected to those
     @Override
     public String send(Package p){
         //Checks whether the goal device is connected to this server
@@ -100,6 +106,8 @@ public class ServerNode extends NetworkNode{
         
         throw new NetworkNodeNotExists("This Device with ip address: " + goalip + " is not connected to this server with ip: " + ip);
     }
+
+    //This method gets the packets from other Nodes ad forwards it to the send function
     @Override
     public String get(Package p){
         String str = "";
@@ -113,10 +121,12 @@ public class ServerNode extends NetworkNode{
         }
         return str;
     }  
+    //A ClientNode/CleverNode can suscribe to a topic
     public void suscribes(String topic, NetworkNode n){
         if(!connections.contains(n)) throw new NetworkNodeNotExists("The device(ip:" + n.getIp() + ") subscribing topic not connected to this server(ip: " + ip + ")");
         broker.computeIfAbsent(topic, key -> new HashSet<>()).add(n);
     }
+    //Find a Node from the servers connection table
     public NetworkNode find(String ip){
        for(NetworkNode n : connections){
         if(n.getIp().equals(ip)) return n;

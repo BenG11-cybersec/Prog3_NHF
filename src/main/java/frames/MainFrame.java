@@ -31,7 +31,7 @@ public class MainFrame extends JFrame {
     private JButton btnRemoveModel, btnRemoveRoom, btnRemoveDevice;
     private JButton btnAddConnection, btnRemoveConnection;
     private JTree projectTree;
-    private NetworkCanvas canvas; // A saját rajzvásznunk
+    private NetworkCanvas canvas;
     private JTextArea logArea;
     private NetworkController controller;
 
@@ -39,10 +39,9 @@ public class MainFrame extends JFrame {
         super("Clever Home");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         
-        // Egy hálózati szimulátornak kell a hely, 500x200 nagyon kicsi lenne
         setSize(1000, 700); 
         setMinimumSize(new Dimension(800, 500));
-        setLocationRelativeTo(null); // Középre teszi az ablakot a képernyőn
+        setLocationRelativeTo(null);
         controller = new NetworkController();
         initComponents();
         initListeners();
@@ -66,8 +65,9 @@ public class MainFrame extends JFrame {
         menuBar.add(fileMenu);
         setJMenuBar(menuBar);
 
-        JToolBar toolBar = new JToolBar();
-        toolBar.setFloatable(false);
+        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 5));
+        topBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.LIGHT_GRAY)); // vékony elválasztó alulra
+
         btnAddRoom = new JButton("New Room");
         btnAddDevice = new JButton("New Device");
         btnSendMsg = new JButton("Send Message");
@@ -78,25 +78,17 @@ public class MainFrame extends JFrame {
         btnAddConnection = new JButton("Add Connection");
         btnRemoveConnection = new JButton("Remove Connection");
 
-        toolBar.add(btnAddRoom);
-        toolBar.addSeparator();
-        toolBar.add(btnAddDevice);
-        toolBar.addSeparator();
-        toolBar.add(btnSendMsg);
-        toolBar.addSeparator();
-        toolBar.add(btnRemoveModel);
-        toolBar.addSeparator();
-        toolBar.add(btnRemoveRoom);
-        toolBar.addSeparator();
-        toolBar.add(btnRemoveDevice);
-        toolBar.addSeparator();
-        toolBar.add(btnSuscribe);
-        toolBar.addSeparator();
-        toolBar.add(btnAddConnection);
-        toolBar.addSeparator();
-        toolBar.add(btnRemoveConnection);
+        topBar.add(btnAddRoom);
+        topBar.add(btnAddDevice);
+        topBar.add(btnSendMsg);
+        topBar.add(btnRemoveModel);
+        topBar.add(btnRemoveRoom);
+        topBar.add(btnRemoveDevice);
+        topBar.add(btnSuscribe);
+        topBar.add(btnAddConnection);
+        topBar.add(btnRemoveConnection);
         
-        topPanel.add(toolBar, BorderLayout.CENTER);
+        topPanel.add(topBar, BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
 
         projectTree = new JTree();
@@ -432,13 +424,6 @@ public class MainFrame extends JFrame {
 
         JTextField messageField = new JTextField(40);
         
-        /*for(NetworkModel nm : controller.getModels()){
-            for(Room room : nm.getRooms()){
-                for(NetworkNode n : room.getNodes()){
-                    if(!n.equals(controller.getSelectedNode())) goalNode.addElement(n);
-                }
-            }
-        }*/
         DefaultListModel<String> goalNode = new DefaultListModel<>();
         DefaultListModel<ServerNode> serverNode = new DefaultListModel<>();
 
@@ -565,16 +550,6 @@ public class MainFrame extends JFrame {
             protocolListener.actionPerformed(
                 new ActionEvent(protocolCombo, ActionEvent.ACTION_PERFORMED, "serverSelectionChanged")
             );
-            /* 
-            //Choose the right devices
-            list.clear();
-            list.putAll(updateNextFieldBasedOnServers(selectedServers));
-            goalNode.clear();
-            for(Map.Entry<ServerNode,List<NetworkNode>> entry : list.entrySet()){
-                for(NetworkNode nn : entry.getValue()){
-                    goalNode.addElement(nn.getName() + "-" + nn.getIp());
-                }
-            }*/
 
         });
 
@@ -724,31 +699,6 @@ public class MainFrame extends JFrame {
             
         }
 
-    }
-
-    // This method chooses the ips of the devices the choosen servers connects to
-    // Only connect if they can communicate with each other so both have the same 
-    // form of communication
-    private Map<ServerNode,List<NetworkNode>> updateNextFieldBasedOnServers(List<ServerNode> list){
-            Map<ServerNode, List<NetworkNode>> list2 = new HashMap<>();
-            Boolean client = controller.getSelectedNode().isClient();
-        
-            for(ServerNode sn : list){
-                list2.put(sn, new ArrayList<>());
-                for(NetworkNode nn : sn.getConnections()){
-                    if(client && nn.isClever() && !list2.get(sn).contains(nn)){
-                        ClientNode cl = (ClientNode) controller.getSelectedNode();
-                        CleverNode cn = (CleverNode) nn;
-                        if(cl.getProtocols().contains(cn.protocol)) list2.get(sn).add(nn);
-                    }
-                    else if(!client && nn.isClient() && !list2.get(sn).contains(nn)){
-                        CleverNode cn = (CleverNode) controller.getSelectedNode();
-                        ClientNode cl = (ClientNode) nn;
-                        if(cl.getProtocols().contains(cn.protocol)) list2.get(sn).add(cn);
-                    }
-                }
-            }
-            return list2;
     }
 
     //Add device
@@ -965,6 +915,11 @@ public class MainFrame extends JFrame {
                 JOptionPane.showMessageDialog(this, "Name and IP cannot be empty!", "Input Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+            //IP format check
+            if(!isValidIp(ip)){
+                JOptionPane.showMessageDialog(this, "Ip format is invalid!", "Input Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
 
             support.Position defaultPos = new support.Position(100, 100);
@@ -1026,6 +981,27 @@ public class MainFrame extends JFrame {
         }
     }
 
+    private boolean isValidIp(String ip) {
+        if (ip == null) {
+            return false;
+        }
+        String[] parts = ip.split("\\.", -1);
+        if (parts.length != 4) {
+            return false;
+        }
+
+        for (String part : parts) {
+            if (!part.matches("\\d{1,3}") || (part.length() > 1 && part.startsWith("0"))) {
+                return false;
+            }
+            int num = Integer.parseInt(part);
+            if (num > 255) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void refreshTree() {
         projectTree.setModel(controller.buildTreeModel());
         for (int i = 0; i < projectTree.getRowCount(); i++) {
@@ -1037,17 +1013,7 @@ public class MainFrame extends JFrame {
     //Controller can set message for the log and event bar
     public void appendLog(String message) {
         logArea.append(message + "\n");
-        // Automatikus görgetés a legalsó sorhoz:
         logArea.setCaretPosition(logArea.getDocument().getLength());
     }
 
-
-
-    // Csak a tesztelés kedvéért:
-    public static void main(String[] args) {
-        // A GUI-t a Java szabvány szerint az Event Dispatch Thread-en indítjuk!
-        SwingUtilities.invokeLater(() -> {
-            new MainFrame().setVisible(true);
-        });
-    }
 }

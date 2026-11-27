@@ -18,13 +18,14 @@ public abstract class Protocol {
     public String getName(){
         return name;
     }
+
+    //This sets the the .equals() method will be based on the protocols names
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Protocol other)) return false;
         return Objects.equals(this.name, other.name);
-    }
-
+    } 
     @Override
     public int hashCode() {
         return Objects.hash(name);
